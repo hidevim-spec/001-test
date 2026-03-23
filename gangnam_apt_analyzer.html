@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>강남 아파트 매물 분석기 | 부동산PT</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e10;
+    --surface: #17171a;
+    --surface2: #1f1f24;
+    --border: #2a2a32;
+    --gold: #c9a84c;
+    --gold-light: #e8c87a;
+    --gold-dim: rgba(201,168,76,0.15);
+    --text: #e8e6e0;
+    --text-muted: #7a7870;
+    --text-dim: #4a4840;
+    --green: #4caf82;
+    --red: #e05c5c;
+    --blue: #5c8fe0;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+  .logo {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 18px;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+  .logo span { color: var(--text-muted); font-size: 13px; margin-left: 8px; font-family: 'Noto Sans KR', sans-serif; }
+  .badge {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.08em;
+  }
+
+  /* Main layout */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* Title section */
+  .title-section {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s ease;
+  }
+  .title-section h1 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .title-section h1 em {
+    color: var(--gold);
+    font-style: normal;
+  }
+  .title-section p {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* Data card - 내장 데이터 표시 */
+  .data-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+  .data-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .data-card-header .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .data-card-header h3 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .ref-table th {
+    color: var(--text-dim);
+    font-weight: 400;
+    text-align: left;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .ref-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(42,42,50,0.5);
+    color: var(--text);
+  }
+  .ref-table tr:last-child td { border-bottom: none; }
+  .ref-table td.price { color: var(--gold); font-weight: 500; }
+  .ref-table td.up { color: var(--green); font-size: 12px; }
+  .ref-table td.down { color: var(--red); font-size: 12px; }
+
+  .horae-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .horae-tag {
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold-light);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* Input area */
+  .input-section {
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+  .input-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .input-label::before {
+    content: '02';
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--gold-dim);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 160px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    padding: 16px;
+    resize: vertical;
+    transition: border-color 0.2s;
+    line-height: 1.7;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+  textarea::placeholder { color: var(--text-dim); }
+
+  .hint {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .btn-analyze {
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--gold);
+    color: #0e0e10;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-analyze:hover { background: var(--gold-light); }
+  .btn-analyze:active { transform: scale(0.99); }
+  .btn-analyze:disabled {
+    background: var(--border);
+    color: var(--text-dim);
+    cursor: not-allowed;
+  }
+
+  /* Result area */
+  .result-section {
+    margin-top: 32px;
+    animation: fadeUp 0.4s ease;
+  }
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-header h2 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 18px;
+    color: var(--text);
+  }
+  .result-header .line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  .result-body {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* Loading */
+  .loading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+
+  /* Ranking cards */
+  .rank-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .rank-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .rank-card.top {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(201,168,76,0.07), var(--surface2));
+  }
+  .rank-num {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-dim);
+    min-width: 28px;
+    line-height: 1;
+    padding-top: 2px;
+  }
+  .rank-card.top .rank-num { color: var(--gold); }
+  .rank-info { flex: 1; }
+  .rank-name { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .rank-price { color: var(--gold); font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .rank-detail { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .rank-verdict {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .verdict-buy { background: rgba(76,175,130,0.15); color: var(--green); border: 1px solid rgba(76,175,130,0.3); }
+  .verdict-watch { background: rgba(92,143,224,0.15); color: var(--blue); border: 1px solid rgba(92,143,224,0.3); }
+  .verdict-pass { background: rgba(224,92,92,0.15); color: var(--red); border: 1px solid rgba(224,92,92,0.3); }
+
+  .summary-box {
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .summary-box strong { color: var(--gold-light); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .header { padding: 16px 20px; }
+    .main { padding: 28px 16px 60px; }
+    .title-section h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">부동산PT<span>매물 분석기</span></div>
+  <div class="badge">강남구 전용</div>
+</header>
+
+<main class="main">
+
+  <div class="title-section">
+    <h1>강남 아파트 <em>가격 경쟁력</em> 분석</h1>
+    <p>네이버 부동산 매물 정보를 붙여넣으면 실거래가와 비교해서 최적 물건을 골라드립니다</p>
+  </div>
+
+  <!-- 내장 기준 데이터 -->
+  <div class="data-card">
+    <div class="data-card-header">
+      <div class="dot"></div>
+      <h3>기준 데이터 — 강남구 최신 실거래가</h3>
+    </div>
+    <table class="ref-table">
+      <thead>
+        <tr>
+          <th>단지명</th>
+          <th>전용면적</th>
+          <th>최근 실거래가</th>
+          <th>추세</th>
+          <th>비고</th>
+        </tr>
+      </thead>
+      <tbody id="refTableBody">
+        <!-- JS로 채움 -->
+      </tbody>
+    </table>
+    <div style="margin-top:16px;">
+      <div class="data-card-header" style="margin-bottom:10px;">
+        <div class="dot"></div>
+        <h3>호재 / 개발 이슈</h3>
+      </div>
+      <div class="horae-list" id="horaeList"></div>
+    </div>
+  </div>
+
+  <!-- 매물 입력 -->
+  <div class="input-section">
+    <div class="input-label">네이버 부동산 매물 정보 붙여넣기</div>
+    <textarea id="listingInput" placeholder="예시:
+래미안대치팰리스 1단지, 전용84㎡, 25억, 14층, 남향, 즉시입주
+은마아파트, 전용76㎡, 21억 5천, 7층, 남동향, 2025.03 입주
+타워팰리스, 전용150㎡, 62억, 38층, 전망 최고, 잔금협의 가능
+
+→ 네이버 부동산에서 관심 매물 여러 개를 복사해서 붙여넣으세요"></textarea>
+    <div class="hint">* 단지명, 면적, 호가가 포함되어 있으면 분석 가능합니다. 형식이 완벽하지 않아도 괜찮아요.</div>
+    <button class="btn-analyze" id="analyzeBtn" onclick="analyze()">📊 매물 분석하기</button>
+  </div>
+
+  <!-- 결과 -->
+  <div class="result-section" id="resultSection" style="display:none;"></div>
+
+</main>
+
+<script>
+// ============================================================
+// 🔧 망고님이 수정하는 구역 — 실거래가 & 호재 데이터
+// ============================================================
+const REFERENCE_DATA = {
+  recentTrades: [
+    { name: "래미안대치팰리스 1단지", area: "84㎡", price: "26억 5천", trend: "up", note: "신고가 경신" },
+    { name: "래미안대치팰리스 1단지", area: "59㎡", price: "20억 2천", trend: "up", note: "" },
+    { name: "은마아파트",             area: "76㎡", price: "21억 8천", trend: "flat", note: "재건축 진행중" },
+    { name: "개포주공1단지",          area: "49㎡", price: "23억",     trend: "up", note: "개포 재건축 수혜" },
+    { name: "디에이치퍼스티어아이파크", area: "84㎡", price: "37억",  trend: "up", note: "신축 프리미엄" },
+    { name: "타워팰리스",             area: "150㎡", price: "60억",    trend: "flat", note: "" },
+    { name: "압구정현대",             area: "117㎡", price: "55억",    trend: "up", note: "재건축 기대감" },
+    { name: "대치아이파크",           area: "84㎡",  price: "30억 5천", trend: "up", note: "" },
+  ],
+  horae: [
+    "GTX-A 수서역 개통",
+    "영동대로 복합환승센터 (2028 예정)",
+    "현대차 GBC 착공",
+    "압구정 재건축 속도",
+    "학군지 수요 지속",
+    "강남 공급 희소성",
+  ]
+};
+
+// ============================================================
+// 시스템 프롬프트 — AI에게 줄 분석 지침
+// (망고님이 원하는 분석 기준에 맞게 수정 가능)
+// ============================================================
+function buildSystemPrompt() {
+  const tradesText = REFERENCE_DATA.recentTrades
+    .map(t => `• ${t.name} ${t.area}: 실거래가 ${t.price} (${t.trend === 'up' ? '상승' : '보합'}) ${t.note}`)
+    .join('\n');
+  const horaeText = REFERENCE_DATA.horae.join(', ');
+
+  return `당신은 강남구 아파트 전문 투자 분석가입니다. 
+회원이 네이버 부동산에서 긁어온 매물 목록을 분석하여 투자 경쟁력을 평가해주세요.
+
+[기준 데이터 — 강남구 최신 실거래가]
+${tradesText}
+
+[주요 호재]
+${horaeText}
+
+[분석 규칙]
+1. 매물 목록에서 단지명, 면적, 호가를 파악하세요.
+2. 기준 실거래가와 비교해 고평가/저평가/적정을 판단하세요.
+3. 면적이 정확히 일치하지 않으면 유사 면적으로 추정 비교하세요.
+4. 결과는 아래 JSON 형식으로만 응답하세요. JSON 외 다른 텍스트는 절대 포함하지 마세요.
+
+[응답 JSON 형식]
+{
+  "rankings": [
+    {
+      "rank": 1,
+      "name": "단지명",
+      "area": "전용면적",
+      "askingPrice": "호가",
+      "refPrice": "기준 실거래가",
+      "gap": "호가 - 실거래가 차이 (예: -5천만원 저렴)",
+      "verdict": "매수고려" | "관망" | "비추",
+      "reason": "2~3줄 이유"
+    }
+  ],
+  "topPick": "가장 추천 단지명",
+  "topPickReason": "3~4줄 추천 이유 (호재 연계 포함)",
+  "summary": "전체 매물 한줄 총평"
+}`;
+}
+
+// ============================================================
+// UI 렌더링
+// ============================================================
+function renderRefTable() {
+  const tbody = document.getElementById('refTableBody');
+  tbody.innerHTML = REFERENCE_DATA.recentTrades.map(t => `
+    <tr>
+      <td>${t.name}</td>
+      <td>${t.area}</td>
+      <td class="price">${t.price}</td>
+      <td class="${t.trend === 'up' ? 'up' : 'down'}">${t.trend === 'up' ? '↑ 상승' : '→ 보합'}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${t.note}</td>
+    </tr>`).join('');
+}
+
+function renderHorae() {
+  document.getElementById('horaeList').innerHTML =
+    REFERENCE_DATA.horae.map(h => `<span class="horae-tag">✦ ${h}</span>`).join('');
+}
+
+function verdictClass(v) {
+  if (v === '매수고려') return 'verdict-buy';
+  if (v === '관망') return 'verdict-watch';
+  return 'verdict-pass';
+}
+
+function renderResult(data) {
+  const section = document.getElementById('resultSection');
+  const cards = data.rankings.map((r, i) => `
+    <div class="rank-card ${i === 0 ? 'top' : ''}">
+      <div class="rank-num">${r.rank}</div>
+      <div class="rank-info">
+        <div class="rank-name">${r.name} <span style="font-weight:400;color:var(--text-muted);font-size:13px">${r.area}</span></div>
+        <div class="rank-price">호가 ${r.askingPrice} &nbsp;·&nbsp; 기준 ${r.refPrice} &nbsp;<span style="color:${r.gap.includes('-') || r.gap.includes('저렴') ? 'var(--green)' : 'var(--red)'}">${r.gap}</span></div>
+        <div class="rank-detail">${r.reason}</div>
+      </div>
+      <div class="rank-verdict ${verdictClass(r.verdict)}">${r.verdict}</div>
+    </div>`).join('');
+
+  section.innerHTML = `
+    <div class="result-header">
+      <h2>분석 결과</h2>
+      <div class="line"></div>
+    </div>
+    <div class="rank-cards">${cards}</div>
+    <div class="summary-box">
+      <strong>🏆 최추천 매물: ${data.topPick}</strong><br>
+      ${data.topPickReason}<br><br>
+      <span style="color:var(--text-muted)">📋 총평: ${data.summary}</span>
+    </div>`;
+  section.style.display = 'block';
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ============================================================
+// API 호출
+// ============================================================
+async function analyze() {
+  const input = document.getElementById('listingInput').value.trim();
+  if (!input) { alert('매물 정보를 입력해주세요.'); return; }
+
+  const btn = document.getElementById('analyzeBtn');
+  const section = document.getElementById('resultSection');
+
+  btn.disabled = true;
+  btn.textContent = '분석 중...';
+  section.style.display = 'block';
+  section.innerHTML = `<div class="loading"><div class="spinner"></div>실거래가와 비교 분석 중입니다... 잠시만 기다려주세요.</div>`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: buildSystemPrompt(),
+        messages: [{ role: 'user', content: `다음 매물들을 분석해주세요:\n\n${input}` }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '';
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    renderResult(parsed);
+
+  } catch (e) {
+    section.innerHTML = `<div class="loading" style="color:var(--red)">⚠️ 분석 중 오류가 발생했습니다. 다시 시도해주세요.<br><small style="color:var(--text-dim);margin-top:6px;display:block">${e.message}</small></div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = '📊 매물 분석하기';
+}
+
+// Init
+renderRefTable();
+renderHorae();
+</script>
+</body>
+</html>
